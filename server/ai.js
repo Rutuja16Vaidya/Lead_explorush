@@ -32,6 +32,18 @@ async function generate(prompt, schemaHint, maxOutputTokens = 700) {
   try { return JSON.parse(text); } catch { const error = new Error('Gemini returned an invalid structured response.'); error.code = 'INVALID_AI_RESPONSE'; throw error; }
 }
 
+export async function generateStructured(prompt, schemaHint, maxOutputTokens = 900) {
+  return generate(prompt, schemaHint, maxOutputTokens);
+}
+
+export async function ollamaModels() {
+  const base = process.env.OLLAMA_URL || 'http://localhost:11434';
+  const response = await fetch(`${base}/api/tags`, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Ollama model discovery failed (${response.status}).`);
+  const payload = await response.json();
+  return (payload.models || []).map((model) => model.name).filter(Boolean);
+}
+
 export async function generateCampaign(lead) {
   const context = JSON.stringify({ business: lead.businessName, domain: lead.category, subcategory: lead.subcategory, location: [lead.locality, lead.city, lead.state, lead.country].filter(Boolean).join(', '), website: lead.websiteStatus, websiteUrl: lead.websiteUrl || null, contactAvailable: { email: lead.emailStatus, phone: lead.phoneStatus }, verifiedFacts: { businessName: lead.businessName, category: lead.category, address: lead.fullAddress, city: lead.city, state: lead.state, websiteUrl: lead.websiteUrl || null, emailAvailable: lead.emailStatus, phoneAvailable: lead.phoneStatus, source: lead.source } });
   return generate(`You are Explorush's collaboration strategist. Use verified lead fields only as facts; label all other inferences as hypotheses. Explorush services are limited to: ${servicePillars.join('; ')}. Create a specific, human collaboration proposal without guaranteed outcomes or generic website-selling language. Lead context: ${context}`, '{"analysis":{"summary":"","targetAudience":"","digitalPresence":"","improvementAreas":[],"verifiedFacts":[],"hypotheses":[]},"proposal":{"title":"","objective":"","problemOpportunity":"","collaboration":"","deliverables":[],"approach":"","expectedValue":"","callToAction":""},"content":{"description":"","intro":"","proposal":"","whatsapp":"","emailIntroduction":"","followUp":""}}');

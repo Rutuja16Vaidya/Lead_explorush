@@ -11,6 +11,7 @@ export const fieldAliases = {
 };
 
 export const domains = ['Architecture', 'Construction', 'Interior Design', 'Food & Restaurants', 'Hospitality', 'Healthcare', 'Education', 'Real Estate', 'Retail', 'Technology', 'Manufacturing', 'Professional Services', 'Other'];
+export const FIXED_SCORE = 60;
 
 export function normalized(value) { return String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' '); }
 export function clean(value) { return String(value ?? '').trim(); }
@@ -47,6 +48,8 @@ export function websiteStatus(value) { return clean(value) ? 'available' : 'miss
 export function emailStatus(value) { return /\S+@\S+\.\S+/.test(clean(value)) ? 'available' : 'missing'; }
 export function phoneStatus(value) { return clean(value) ? 'available' : 'missing'; }
 export function scoreOpportunity(lead) {
+  return FIXED_SCORE;
+  /* Retained below as the original evidence-based scoring reference. */
   let score = 0;
   if (lead.websiteStatus === 'missing') score += 35;
   if (lead.emailStatus === 'missing') score += 15;
@@ -67,7 +70,7 @@ export function mapRow(row, mapping) {
     country: pick(row, mapping, 'country') || 'India', state: pick(row, mapping, 'state'), district: pick(row, mapping, 'district'), city: pick(row, mapping, 'city'),
     locality: pick(row, mapping, 'locality'), pincode: pick(row, mapping, 'pincode'), fullAddress: pick(row, mapping, 'fullAddress'), websiteUrl: pick(row, mapping, 'websiteUrl'),
     email: pick(row, mapping, 'email'), phone: pick(row, mapping, 'phone'), mapsUrl: pick(row, mapping, 'mapsUrl'), source: pick(row, mapping, 'source') || 'Uploaded dataset',
-    sourceRecordId: pick(row, mapping, 'sourceRecordId'), sourceConfidence: parseConfidence(pick(row, mapping, 'sourceConfidence'))
+    sourceRecordId: pick(row, mapping, 'sourceRecordId'), sourceConfidence: FIXED_SCORE
   };
   lead.websiteStatus = websiteStatus(lead.websiteUrl); lead.emailStatus = emailStatus(lead.email); lead.phoneStatus = phoneStatus(lead.phone);
   lead.verificationStatus = 'needs_verification'; lead.leadStatus = 'new'; lead.explorushOpportunityScore = scoreOpportunity(lead);
